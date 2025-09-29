@@ -6,7 +6,7 @@ interactive charts and data exploration using **Chart.js** (via
 dashboard that allows users to explore complex data through multiple
 visualization types, filters and dynamic controls.
 
-## 🧠 Project Summary
+## Project Summary
 
 The app visualizes a simplified demographic dataset containing life
 expectancy, GDP per capita and population for each world region over time. A
@@ -17,7 +17,7 @@ the year, choose which continents to display, pick the metric shown in the
 line chart, and toggle dark/light mode. All state is managed via React
 context, and the app is fully responsive thanks to Tailwind CSS.
 
-## ✨ Features
+## Features
 
 - **Interactive bubble chart** showing GDP per capita (x‑axis), life
   expectancy (y‑axis) and population (bubble size) for a selected year.
@@ -63,14 +63,14 @@ Run the tests using:
 npm test
 ```
 
-## 🗃️ Dataset
+## Dataset
 
 The dataset lives under `src/data/dataset.ts` and contains high‑level
 estimates for each world region in five different years (2000–2020). The
 figures are illustrative rather than authoritative and serve to drive the
 visualizations.
 
-## 📦 Dependencies
+## Dependencies
 
 Key runtime dependencies include:
 
