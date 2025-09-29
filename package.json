@@ -1,0 +1,33 @@
+{
+  "name": "interactive-data-visualization",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An interactive data visualization dashboard built with React, TypeScript and Chart.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest"
+  },
+  "dependencies": {
+    "chart.js": "^4.4.0",
+    "clsx": "^2.1.1",
+    "react": "^18.3.1",
+    "react-chartjs-2": "^5.2.0",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.17.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^5.17.0",
+    "@testing-library/react": "^14.0.0",
+    "@types/react": "^18.2.14",
+    "@types/react-dom": "^18.2.6",
+    "@vitejs/plugin-react": "^4.2.0",
+    "autoprefixer": "^10.4.16",
+    "postcss": "^8.4.31",
+    "tailwindcss": "^3.3.3",
+    "typescript": "^5.4.5",
+    "vite": "^4.5.2",
+    "vitest": "^1.2.1"
+  }
+}

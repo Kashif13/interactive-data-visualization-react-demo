@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Ensure the body and root element fill the viewport height */
+html, body, #root {
+  height: 100%;
+}
