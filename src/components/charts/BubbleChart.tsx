@@ -28,10 +28,21 @@ const CONTINENT_COLOURS: Record<string, string> = {
  * BubbleChart renders a Chart.js bubble chart showing GDP per capita on the x‑axis,
  * life expectancy on the y‑axis and population encoded as bubble size. Each
  * continent is represented as a separate dataset. The chart updates when the
- * selected year or continents change.
+ * selected year or continents change. Bubble sizes are scaled relative to
+ * the maximum population in the entire dataset to ensure they remain within
+ * the chart area. Datasets are sorted so that larger bubbles are drawn
+ * first (behind) and smaller bubbles are drawn last (in front), preventing
+ * smaller bubbles from being hidden beneath larger ones.
  */
 export default function BubbleChart() {
   const { selectedYear, selectedContinents } = useVisualization();
+
+  // Precompute the maximum population across the entire dataset once. Using
+  // useMemo here ensures this expensive computation is only performed once
+  // when the component is first rendered.
+  const maxPopulation = useMemo(() => {
+    return Math.max(...dataset.map((d) => d.population));
+  }, []);
 
   // Transform the raw dataset into Chart.js datasets. Memoise to avoid
   // unnecessary recalculations when unrelated state changes.
@@ -46,25 +57,44 @@ export default function BubbleChart() {
       if (!groups[entry.continent]) groups[entry.continent] = [];
       groups[entry.continent].push(entry);
     }
-    // Map each group to a Chart.js dataset definition.
+    // Compute a scale factor so the largest bubble has a radius of ~30px.
+    const scaleFactor = 30 / Math.sqrt(maxPopulation);
+    // Map each group to a Chart.js dataset definition and sort by population so
+    // bigger bubbles are drawn first (behind smaller ones). Each group has one
+    // data point per continent for the selected year.
+    const datasets = Object.keys(groups).map((continent) => {
+      const data = groups[continent].map((d) => {
+        // Compute a radius based on population (square root scaling). Population
+        // is given in millions; scaling factor ensures bubbles stay within
+        // reasonable bounds relative to the chart size.
+        const radius = Math.sqrt(d.population) * scaleFactor;
+        return { x: d.gdpPerCapita, y: d.lifeExpectancy, r: radius };
+      });
+      // For sorting and tooltip conversion, store the population value.
+      const population = groups[continent][0].population;
+      return {
+        label: continent,
+        data,
+        population,
+        backgroundColor: CONTINENT_COLOURS[continent] || 'rgba(0,0,0,0.5)',
+      };
+    });
+    // Sort datasets descending by population so that larger bubbles are drawn
+    // first (behind smaller ones). Chart.js draws datasets in array order.
+    datasets.sort((a, b) => b.population - a.population);
+    // Remove the temporary population property from each dataset before
+    // returning (Chart.js ignores unknown properties, but we can clean up).
     return {
-      datasets: Object.keys(groups).map((continent) => {
-        const data = groups[continent].map((d) => {
-          // Compute a radius based on population (square root scaling). Adjust
-          // the divisor to tweak bubble sizes. Population is in millions.
-          const radius = Math.sqrt(d.population) * 1.5;
-          return { x: d.gdpPerCapita, y: d.lifeExpectancy, r: radius };
-        });
-        return {
-          label: continent,
-          data,
-          backgroundColor: CONTINENT_COLOURS[continent] || 'rgba(0,0,0,0.5)',
-        };
-      }),
+      datasets: datasets.map(({ population, ...rest }) => rest),
     };
-  }, [selectedYear, selectedContinents]);
+  }, [selectedYear, selectedContinents, maxPopulation]);
 
+  // Build the chart options. Title references the current year. Tooltip
+  // callback converts the radius back to an approximate population using the
+  // same scale factor as above.
   const options = useMemo(() => {
+    // Scale factor must match the one used when building the dataset.
+    const scaleFactor = 30 / Math.sqrt(maxPopulation);
     return {
       responsive: true,
       maintainAspectRatio: false,
@@ -88,8 +118,10 @@ export default function BubbleChart() {
               const x = raw.x;
               const y = raw.y;
               const r = raw.r;
-              // Convert radius back to population (approximate). Reverse of sqrt scaling.
-              const pop = Math.round((r / 1.5) ** 2);
+              // Convert radius back to population (approximate). Reverse of
+              // sqrt scaling using the same scale factor. Round to nearest
+              // million for display.
+              const pop = Math.round((r / scaleFactor) ** 2);
               return `${continent}: GDP $${x.toLocaleString()} — LifeExp ${y} — Pop ${pop}M`;
             },
           },
@@ -120,7 +152,7 @@ export default function BubbleChart() {
         },
       },
     };
-  }, [selectedYear]);
+  }, [selectedYear, maxPopulation]);
 
   return (
     <div className="w-full h-80 md:h-96 lg:h-[500px]">
